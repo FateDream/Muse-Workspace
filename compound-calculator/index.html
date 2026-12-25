@@ -1,38 +1,951 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>复利计算器</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:480px;margin:40px auto;padding:0 16px;background:#f7f7f9;color:#222}
-.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
-label{display:block;margin:14px 0 6px;font-size:14px;color:#555}
-input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:16px;box-sizing:border-box}
-button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:10px;background:#4f6df5;color:#fff;font-size:16px}
-.result{margin-top:20px;font-size:18px;line-height:1.7}
+<!doctype html>
+<html lang="zh-CN"><head data-polaris-auto-key="auto:head:0" data-polaris-persist-bound="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data: aru-surface:; style-src 'unsafe-inline' blob: data: aru-surface:; img-src blob: data: aru-surface:; font-src blob: data: aru-surface:; media-src blob: data: aru-surface:; connect-src aru-surface:; worker-src blob: data: aru-surface:; manifest-src aru-surface:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
+<meta charset="utf-8" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-polaris-persist-bound="1">
+<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器</title>
+<style data-polaris-auto-key="auto:style:0" data-polaris-persist-bound="1">
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme: light dark;
+  --bg:#f4f2ee; --card:#ffffff; --ink:#191919; --ink2:#5d5d5d; --dim:#8d8d8d;
+  --line:#e7e3db; --accent:#1f6f5c; --soft:#eaf3ef; --warn:#b4452f; --ok:#1c7a52;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e100f; --card:#181b19; --ink:#eeece6; --ink2:#a6a6a0; --dim:#76766f;
+    --line:#282c29; --accent:#6ed3b6; --soft:#16211d; --warn:#ff8f76; --ok:#7fd9a8;
+  }
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+  padding:14px 14px calc(30px + env(safe-area-inset-bottom));
+}
+.app{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* hero */
+.hero{
+  background:linear-gradient(165deg,var(--card) 0%,var(--soft) 130%);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;
+}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.big{font-size:clamp(27px,8.2vw,36px);font-weight:650;letter-spacing:-.025em;line-height:1.15;margin-top:5px;word-break:break-all}
+.sub{font-size:12px;color:var(--dim);margin-top:4px}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.chip span{display:block;font-size:11px;color:var(--dim);letter-spacing:.02em}
+.chip b{display:block;font-size:14.5px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+.spark{margin-top:12px}
+.spark svg{display:block;width:100%;height:56px}
+
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin:0 0 12px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{margin:0}
+.add{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;font-weight:650}
+.add:active{background:var(--soft)}
+
+/* fields */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f>span{font-size:11.5px;color:var(--dim)}
+.full{grid-column:1/-1}
+.iw{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+.iw input{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;width:100%;min-width:0;outline:none;padding:0}
+.iw i{font-style:normal;color:var(--dim);font-size:12.5px;flex:none}
+select{appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 11px;color:inherit;font:inherit;font-size:13.5px;width:100%;outline:none}
+input[type=date]{width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;outline:none}
+.quick{display:flex;gap:8px;margin-top:12px}
+.quick button{flex:1;min-width:56px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:10px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:650}
+.quick button.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+
+/* extras */
+.extras{display:flex;flex-direction:column;gap:10px}
+.ex{border:1px solid var(--line);border-radius:13px;padding:10px}
+.ex-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.ex-name{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);background:transparent;color:inherit;font:inherit;font-weight:650;font-size:13.5px;padding:3px 2px;outline:none}
+.del{border:0;background:transparent;color:var(--dim);font-size:14px;line-height:1;padding:5px 7px;border-radius:8px}
+.del:active{background:var(--soft)}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ex-grid select{font-size:12.5px;padding:8px 9px}
+.cmp{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;justify-content:center}
+.cmp input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.empty{color:var(--dim);font-size:12.5px;margin:0 0 2px}
+.hint{font-size:11.5px;color:var(--dim);margin:11px 0 0;line-height:1.55}
+
+/* results */
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.res{border:1px solid var(--line);border-radius:13px;padding:11px}
+.res span{display:block;font-size:11px;color:var(--dim)}
+.res b{display:block;font-size:16.5px;font-weight:650;margin-top:3px;letter-spacing:-.02em;word-break:break-all}
+.res i{display:block;font-style:normal;font-size:11.5px;color:var(--accent);margin-top:2px}
+.kvs{display:flex;flex-direction:column}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv:last-child{border-bottom:0;padding-bottom:0}
+.kv span{color:var(--ink2);flex:none}
+.kv b{font-weight:600;text-align:right;word-break:break-all}
+
+/* tables */
+.tablewrap{overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -3px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500;font-size:11px;position:sticky;top:0;background:var(--card)}
+tr:last-child td{border-bottom:0}
+#monthWrap{max-height:320px}
+details summary{cursor:pointer;font-size:13px;font-weight:650;list-style:none;display:flex;justify-content:space-between;align-items:center;outline:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'展开';font-size:12px;color:var(--accent);font-weight:650}
+details[open] summary::after{content:'收起'}
+details[open] summary{margin-bottom:10px}
+
+/* share */
+.share-row{margin-top:12px}
+.share{width:100%;border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:650}
+.share:active{background:var(--soft)}
+.tinyhint{font-size:11px;color:var(--dim);margin:7px 0 0;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:rgba(20,20,20,.86);color:#fff;font-size:12.5px;padding:10px 15px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:99;max-width:86vw;text-align:center;line-height:1.4}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
-<body>
-<div class="card">
-<h2>复利计算器</h2>
-<label>本金（元）</label><input id="p" type="number" value="10000">
-<label>年利率（%）</label><input id="r" type="number" value="10" step="0.1">
-<label>年限</label><input id="y" type="number" value="1" step="0.5">
-<label>复利频率</label>
-<select id="n"><option value="1">每年</option><option value="12" selected>每月</option><option value="365">每天</option></select>
-<button onclick="calc()">计算</button>
-<div class="result" id="out"></div>
+<body data-polaris-auto-key="auto:body:0" data-polaris-persist-bound="1">
+<div class="app" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+
+  <section class="hero" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <div class="eyebrow" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">到期总额</div>
+    <div class="big" id="bigTotal" data-polaris-persist-bound="1">¥10,990.86</div>
+    <div class="sub" id="subLine" data-polaris-persist-bound="1">5 年 · 2026年12月2日 → 2031年12月2日</div>
+    <div class="chips" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">利息合计</span><b id="kInterest" data-polaris-persist-bound="1">¥1,290.86</b></div>
+      <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">手续费合计</span><b id="kFee" data-polaris-persist-bound="1">¥300.00</b></div>
+      <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">净收益</span><b id="kNet" data-polaris-persist-bound="1" style="color: var(--ok);">+¥990.86</b></div>
+      <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">年化回报</span><b id="kCagr" data-polaris-persist-bound="1">1.91%/年</b></div>
+    </div>
+    <div class="spark" id="spark" data-polaris-persist-bound="1"></div>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">参数</h2>
+    <div class="grid" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">本次新存入</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="principal" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
+      </label>
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">账户原有本金</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="existing" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
+      </label>
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">复利年利率</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="rate" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">%</i></div>
+      </label>
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">存入手续费</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="feeRate" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">%</i></div>
+      </label>
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">期限 · 年</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="years" type="number" step="1" min="0" inputmode="numeric" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">年</i></div>
+      </label>
+      <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">期限 · 月</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="months" type="number" step="1" min="0" inputmode="numeric" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">月</i></div>
+      </label>
+      <label class="f full" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">起始日期</span>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="start" type="date" data-polaris-persist-bound="1"></div>
+      </label>
+      <label class="f full" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">手续费怎么收</span>
+        <select id="feeMode" data-polaris-persist-bound="1">
+          <option value="deduct" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">从存入里扣（实际计息本金变少）</option>
+          <option value="add" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">额外支付（本金全额计息）</option>
+        </select>
+      </label>
+      <label class="f full" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">日计息基准</span>
+        <select id="dayBasis" data-polaris-persist-bound="1">
+          <option value="365" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">365 天</option>
+          <option value="360" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">360 天</option>
+        </select>
+      </label>
+    </div>
+    <div class="quick" id="quick" data-polaris-persist-bound="1">
+      <button data-y="1" data-polaris-auto-key="auto:button:0" data-polaris-persist-bound="1" class="">1 年</button>
+      <button data-y="3" data-polaris-auto-key="auto:button:0" data-polaris-persist-bound="1" class="">3 年</button>
+      <button data-y="5" data-polaris-auto-key="auto:button:0" data-polaris-persist-bound="1" class="on">5 年</button>
+      <button data-y="10" data-polaris-auto-key="auto:button:0" data-polaris-persist-bound="1" class="">10 年</button>
+    </div>
+    <p class="hint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">原有本金和本次新存一起从起始日期开始计息，手续费只对新存入收。</p>
+    <div class="share-row" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <button class="share" id="exportBtn" data-polaris-persist-bound="1">导出成网页文件，发给别人用</button>
+      <p class="tinyhint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">导出的是一个独立的 .html 文件，任何浏览器都能打开，不需要 Aru。对方的使用数据存在他自己的浏览器里。</p>
+    </div>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <div class="sec-head" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">额外利息 / 手续费</h2>
+      <button class="add" id="addExtra" data-polaris-persist-bound="1">＋ 添加</button>
+    </div>
+    <div class="extras" id="extraList" data-polaris-persist-bound="1"></div>
+    <p class="hint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">利息类可勾「复利」，勾上就并入本金继续生息；不勾只计入收益。手续费一律从本金扣除。<br data-polaris-auto-key="auto:br:0" data-polaris-persist-bound="1">「按比例」按年化算；「固定金额」每个周期加/扣固定数额，一次性只发生一次。</p>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">详情</h2>
+    <div class="res-grid" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <div class="res" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">1 年后</span><b id="y1Total" data-polaris-persist-bound="1">¥9,945.30</b><i id="y1Int" data-polaris-persist-bound="1">利息 +¥245.30</i></div>
+      <div class="res" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span id="endLabel" data-polaris-persist-bound="1">5 年后（到期）</span><b id="endTotal" data-polaris-persist-bound="1">¥10,990.86</b><i id="endInt" data-polaris-persist-bound="1">累计利息 +¥1,290.86</i></div>
+    </div>
+    <div class="kvs" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <div class="kv" id="rowExisting" data-polaris-persist-bound="1" style="display: none;"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">账户原有本金</span><b id="d7" data-polaris-persist-bound="1">¥0.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">本次新存入</span><b id="d0" data-polaris-persist-bound="1">¥10,000.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">存入手续费</span><b id="d1" data-polaris-persist-bound="1">-¥300.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">实际计息本金</span><b id="d2" data-polaris-persist-bound="1">¥9,700.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">总投入（原有 + 新存）</span><b id="d8" data-polaris-persist-bound="1">¥10,000.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">利息合计</span><b id="d3" data-polaris-persist-bound="1">+¥1,290.86</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">手续费合计（含存入）</span><b id="d4" data-polaris-persist-bound="1">¥300.00</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">平均每年利息</span><b id="d5" data-polaris-persist-bound="1">¥258.17</b></div>
+      <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">回报率</span><b id="d6" data-polaris-persist-bound="1">9.91%</b></div>
+    </div>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">每年明细</h2>
+    <div class="tablewrap" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <table data-polaris-auto-key="auto:table:0" data-polaris-persist-bound="1">
+        <thead id="yearHead" data-polaris-persist-bound="1"><tr data-polaris-auto-key="auto:tr:0" data-polaris-persist-bound="1"><th>年</th><th>基础利息</th><th>项目 1</th><th>手续费合计</th><th>年末总额</th><th>累计利息</th></tr></thead>
+        <tbody id="yearBody" data-polaris-persist-bound="1"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <details data-polaris-auto-key="auto:details:0" data-polaris-persist-bound="1">
+      <summary data-polaris-auto-key="auto:summary:0" data-polaris-persist-bound="1">逐月明细</summary>
+      <div class="tablewrap" id="monthWrap" data-polaris-persist-bound="1">
+        <table data-polaris-auto-key="auto:table:0" data-polaris-persist-bound="1">
+          <thead id="monthHead" data-polaris-persist-bound="1"><tr data-polaris-auto-key="auto:tr:0" data-polaris-persist-bound="1"><th>期间</th><th>基础利息</th><th>项目 1</th><th>手续费合计</th><th>月末总额</th></tr></thead>
+          <tbody id="monthBody" data-polaris-persist-bound="1"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">导出表格</h2>
+    <label class="f full" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">导出范围</span>
+      <select id="exportScope" data-polaris-persist-bound="1">
+        <option value="year" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度明细</option>
+        <option value="month" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">月度明细</option>
+        <option value="both" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度 + 月度</option>
+      </select>
+    </label>
+    <div class="share-row" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+      <button class="share" id="exportCsv" data-polaris-persist-bound="1">导出 CSV 表格</button>
+      <p class="tinyhint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">CSV 用 Excel、Numbers、WPS 都能直接打开，每个项目占一列。</p>
+    </div>
+  </section>
+
 </div>
-<script>
-function calc(){
-  const p=+document.getElementById('p').value, r=+document.getElementById('r').value/100,
-        y=+document.getElementById('y').value, n=+document.getElementById('n').value;
-  const a=p*Math.pow(1+r/n,n*y);
-  document.getElementById('out').innerHTML=
-    '本息合计：<b>'+a.toFixed(2)+' 元</b><br>利息：<b>'+(a-p).toFixed(2)+' 元</b>';
-}
-calc();
+
+<div id="toast" data-polaris-persist-bound="1"></div>
+
+<script data-polaris-auto-key="auto:script:0" data-polaris-persist-bound="1">
+(function(){
+  'use strict';
+
+  function $(id){ return document.getElementById(id); }
+  var KEY = 'compound_calc_v1';
+
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  var DEFAULT = {
+    principal: 100000,
+    existing: 0,
+    rate: 2.5,
+    feeRate: 3,
+    feeMode: 'deduct',
+    dayBasis: 365,
+    start: todayISO(),
+    years: 5,
+    months: 0,
+    extras: []
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        var out = {};
+        for(var k in DEFAULT) out[k] = (s[k]===undefined? DEFAULT[k] : s[k]);
+        out.extras = Array.isArray(s.extras) ? s.extras : [];
+        return out;
+      }
+    }catch(e){}
+    var d = {};
+    for(var k2 in DEFAULT) d[k2] = DEFAULT[k2];
+    return d;
+  }
+  var state = load();
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------- 工具 ---------- */
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function money(n){
+    n = Number(n) || 0;
+    var s = Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+    return (n < 0 ? '-¥' : '¥') + s;
+  }
+  function pct(n){ return ((Number(n)||0)*100).toFixed(2) + '%'; }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function parseDate(s){
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s||'').trim());
+    if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+    var d = new Date(); d.setHours(0,0,0,0); return d;
+  }
+  function addDays(d,n){ var x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+  function addMonths(d,n){
+    var x = new Date(d.getTime());
+    var day = x.getDate();
+    x.setDate(1);
+    x.setMonth(x.getMonth()+n);
+    var last = new Date(x.getFullYear(), x.getMonth()+1, 0).getDate();
+    x.setDate(Math.min(day, last));
+    return x;
+  }
+  function fmtDate(d){
+    return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  }
+  function ym(d){
+    return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0');
+  }
+  function labelTerm(m){
+    var y = Math.floor(m/12), mm = m%12;
+    if(y && mm) return y+' 年 '+mm+' 个月';
+    if(y) return y+' 年';
+    if(mm) return mm+' 个月';
+    return '0 个月';
+  }
+
+  /* ---------- 计算 ---------- */
+  function simulate(s){
+    var deposit = Math.max(0, num(s.principal));
+    var existing = Math.max(0, num(s.existing));
+    var feeRate = Math.max(0, num(s.feeRate)) / 100;
+    var depositFee = deposit * feeRate;
+    var basis = num(s.dayBasis) === 360 ? 360 : 365;
+    var dayRate = Math.max(0, num(s.rate)) / 100 / basis;
+    var totalMonths = Math.max(0, Math.round(num(s.years))*12 + Math.round(num(s.months)));
+    var isAdd = s.feeMode === 'add';
+
+    var extras = (s.extras||[]).map(function(e){
+      return {
+        name: e.name || '',
+        kind: e.kind === 'fee' ? 'fee' : 'interest',
+        mode: e.mode === 'amount' ? 'amount' : 'percent',
+        rate: Math.max(0, num(e.rate)) / 100,
+        amount: Math.max(0, num(e.amount)),
+        cycle: ['daily','monthly','yearly','once'].indexOf(e.cycle) >= 0 ? e.cycle : 'monthly',
+        compound: e.compound !== false
+      };
+    });
+
+    var p = existing + (isAdd ? deposit : deposit - depositFee);
+    var held = 0;
+    var totalInterest = 0;
+    var totalFee = 0;
+
+    // 一次性项目
+    extras.forEach(function(e){
+      if(e.cycle !== 'once') return;
+      var amt = e.mode === 'amount' ? e.amount : Math.max(p, 0) * e.rate;
+      if(e.kind === 'interest'){
+        totalInterest += amt;
+        if(e.compound) p += amt; else held += amt;
+      } else {
+        totalFee += amt; p -= amt;
+      }
+    });
+
+    var startDate = parseDate(s.start);
+    var endDate = addMonths(startDate, totalMonths);
+    var monthRows = [];
+    var yearRows = [];
+    var monthAcc = 0;
+    var extraAcc = extras.map(function(){ return 0; });
+    var monthIndex = 0;
+    function zeroParts(){
+      var a = [0];
+      for(var zi = 0; zi < extras.length; zi++) a.push(0);
+      return a;
+    }
+    var cur = { year:1, interest:0, fee:0, months:0, parts: zeroParts() };
+
+    var settleDates = [];
+    for(var si = 1; si <= totalMonths; si++) settleDates.push(addMonths(startDate, si));
+
+    if(totalMonths > 0){
+      var d = new Date(startDate.getTime());
+      var settleIdx = 0;
+      var guard = 0;
+      while(d < endDate && guard++ < 400000){
+        var base = Math.max(p, 0);
+        monthAcc += base * dayRate;
+        for(var k = 0; k < extras.length; k++){
+          var ed = extras[k];
+          if(ed.cycle !== 'daily') continue;
+          extraAcc[k] += ed.mode === 'amount' ? ed.amount : base * ed.rate / basis;
+        }
+
+        var next = addDays(d, 1);
+        var hitSettle = settleIdx < settleDates.length && next >= settleDates[settleIdx];
+        var isEnd = hitSettle && settleIdx === settleDates.length - 1;
+        if(hitSettle){
+          var settleDay = settleDates[settleIdx];
+          settleIdx++;
+          var mInt = monthAcc, mFee = 0;
+          var parts = zeroParts();
+          parts[0] = monthAcc;
+          p += monthAcc; totalInterest += monthAcc; monthAcc = 0;
+
+          for(var j = 0; j < extras.length; j++){
+            var e = extras[j];
+            var amt = 0;
+            if(e.cycle === 'daily') amt = extraAcc[j];
+            else if(e.cycle === 'monthly') amt = e.mode === 'amount' ? e.amount : Math.max(p,0) * e.rate / 12;
+            extraAcc[j] = 0;
+            if(!amt) continue;
+            parts[j+1] += amt;
+            if(e.kind === 'interest'){
+              totalInterest += amt; mInt += amt;
+              if(e.compound) p += amt; else held += amt;
+            } else {
+              totalFee += amt; mFee += amt; p -= amt;
+            }
+          }
+
+          monthIndex++;
+
+          if(monthIndex % 12 === 0){
+            for(var m = 0; m < extras.length; m++){
+              var ey = extras[m];
+              if(ey.cycle !== 'yearly') continue;
+              var ay = ey.mode === 'amount' ? ey.amount : Math.max(p,0) * ey.rate;
+              if(!ay) continue;
+              parts[m+1] += ay;
+              if(ey.kind === 'interest'){
+                totalInterest += ay; mInt += ay;
+                if(ey.compound) p += ay; else held += ay;
+              } else {
+                totalFee += ay; mFee += ay; p -= ay;
+              }
+            }
+          }
+
+          cur.interest += mInt; cur.fee += mFee; cur.months++;
+          for(var q = 0; q < parts.length; q++) cur.parts[q] += parts[q];
+          monthRows.push({ label: ym(settleDay), interest: mInt, fee: mFee, principal: p, held: held, parts: parts });
+
+          if(monthIndex % 12 === 0 || isEnd){
+            yearRows.push({
+              year: cur.year, interest: cur.interest, fee: cur.fee,
+              months: cur.months, endPrincipal: p, held: held, parts: cur.parts.slice()
+            });
+            cur = { year: cur.year+1, interest:0, fee:0, months:0, parts: zeroParts() };
+          }
+        }
+        d = next;
+      }
+    }
+
+    var feeAtEnd = isAdd ? depositFee : 0;
+    var result = p + held - feeAtEnd;
+    var totalIn = existing + deposit;
+    var net = result - totalIn;
+    var roi = totalIn > 0 ? net / totalIn : 0;
+    var yearsF = totalMonths / 12;
+    var cagr = (yearsF > 0 && totalIn > 0 && result > 0)
+      ? Math.pow(result / totalIn, 1/yearsF) - 1 : 0;
+
+    return {
+      deposit: deposit,
+      depositFee: depositFee,
+      feeAtEnd: feeAtEnd,
+      existing: existing,
+      totalIn: totalIn,
+      p0: existing + (isAdd ? deposit : deposit - depositFee),
+      result: result,
+      net: net,
+      roi: roi,
+      cagr: cagr,
+      totalInterest: totalInterest,
+      totalFeeAll: totalFee + depositFee,
+      monthRows: monthRows,
+      yearRows: yearRows,
+      extraNames: extras.map(function(e, idx){ return e.name || ('项目 ' + (idx+1)); }),
+      extraKinds: extras.map(function(e){ return e.kind; }),
+      totalMonths: totalMonths,
+      startDate: startDate,
+      endDate: endDate,
+      feeMode: s.feeMode
+    };
+  }
+
+  /* ---------- 渲染 ---------- */
+  function netAt(row, r){
+    return row.endPrincipal + row.held - r.feeAtEnd;
+  }
+
+  function renderSpark(r){
+    var host = $('spark');
+    if(!r.monthRows.length){ host.innerHTML = ''; return; }
+    var vals = [r.p0];
+    for(var i = 0; i < r.monthRows.length; i++){
+      vals.push(r.monthRows[i].principal + r.monthRows[i].held);
+    }
+    var w = 300, h = 56, pad = 4;
+    var max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+    var span = (max - min) || 1;
+    var n = vals.length;
+    function X(i){ return (i/(n-1 || 1))*w; }
+    function Y(v){ return h - pad - ((v-min)/span)*(h - 2*pad); }
+    var d = '';
+    for(var i2 = 0; i2 < n; i2++){
+      d += (i2 ? 'L' : 'M') + X(i2).toFixed(2) + ',' + Y(vals[i2]).toFixed(2) + ' ';
+    }
+    var area = d + 'L' + w + ',' + h + ' L0,' + h + ' Z';
+    host.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' +
+        '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="var(--accent)" stop-opacity="0.26"/>' +
+          '<stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<path d="' + area + '" fill="url(#sg)"/>' +
+        '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function render(r){
+    // hero
+    $('bigTotal').textContent = money(r.result);
+    $('subLine').textContent = labelTerm(r.totalMonths) + ' · ' + fmtDate(r.startDate) + ' → ' + fmtDate(r.endDate);
+    $('kInterest').textContent = money(r.totalInterest);
+    $('kFee').textContent = money(r.totalFeeAll);
+    var netEl = $('kNet');
+    netEl.textContent = (r.net > 0 ? '+' : '') + money(r.net);
+    netEl.style.color = r.net >= 0 ? 'var(--ok)' : 'var(--warn)';
+    $('kCagr').textContent = pct(r.cagr) + '/年';
+
+    renderSpark(r);
+
+    // res cards
+    var y1 = r.yearRows[0];
+    if(y1){
+      $('y1Total').textContent = money(netAt(y1, r));
+      $('y1Int').textContent = '利息 +' + money(y1.interest);
+    } else {
+      $('y1Total').textContent = '—';
+      $('y1Int').textContent = '期限不足一个月';
+    }
+    $('endLabel').textContent = labelTerm(r.totalMonths) + '后（到期）';
+    $('endTotal').textContent = money(r.result);
+    $('endInt').textContent = '累计利息 +' + money(r.totalInterest);
+
+    // kv
+    $('d7').textContent = money(r.existing);
+    $('rowExisting').style.display = r.existing > 0 ? 'flex' : 'none';
+    $('d0').textContent = money(r.deposit);
+    $('d1').textContent = (r.depositFee > 0 ? '-' : '') + money(r.depositFee);
+    $('d2').textContent = money(r.p0);
+    $('d8').textContent = money(r.totalIn);
+    $('d3').textContent = '+' + money(r.totalInterest);
+    $('d4').textContent = money(r.totalFeeAll);
+    var perYear = (r.totalMonths > 0) ? r.totalInterest / (r.totalMonths/12) : 0;
+    $('d5').textContent = money(perYear);
+    $('d6').textContent = pct(r.roi);
+
+    // year table
+    var names = r.extraNames || [];
+    var kinds = r.extraKinds || [];
+    var head = '<tr><th>年</th><th>基础利息</th>';
+    for(var h = 0; h < names.length; h++) head += '<th>' + esc(names[h]) + '</th>';
+    head += '<th>手续费合计</th><th>年末总额</th><th>累计利息</th></tr>';
+    $('yearHead').innerHTML = head;
+
+    var cum = 0;
+    var yh = '';
+    for(var i = 0; i < r.yearRows.length; i++){
+      var y = r.yearRows[i];
+      cum += y.interest;
+      yh += '<tr><td>第 ' + y.year + ' 年' + (y.months < 12 ? '（' + y.months + ' 个月）' : '') + '</td>' +
+            '<td>' + money(y.parts[0]) + '</td>';
+      for(var k1 = 0; k1 < names.length; k1++){
+        var v1 = y.parts[k1+1] || 0;
+        yh += '<td>' + (v1 ? (kinds[k1] === 'fee' ? '-' : '') + money(v1) : '—') + '</td>';
+      }
+      var yFee = (y.fee || 0) + (y.year === 1 ? r.depositFee : 0);
+      yh += '<td>' + (yFee ? '-' + money(yFee) : '—') + '</td>' +
+            '<td>' + money(netAt(y, r)) + '</td>' +
+            '<td>' + money(cum) + '</td></tr>';
+    }
+    $('yearBody').innerHTML = yh || '<tr><td colspan="' + (names.length + 5) + '" style="color:var(--dim)">还没有期限</td></tr>';
+
+    // month table
+    var mhead = '<tr><th>期间</th><th>基础利息</th>';
+    for(var h2 = 0; h2 < names.length; h2++) mhead += '<th>' + esc(names[h2]) + '</th>';
+    mhead += '<th>手续费合计</th><th>月末总额</th></tr>';
+    $('monthHead').innerHTML = mhead;
+
+    var mh = '';
+    for(var j = 0; j < r.monthRows.length; j++){
+      var mo = r.monthRows[j];
+      mh += '<tr><td>' + mo.label + '</td>' +
+            '<td>' + money(mo.parts[0]) + '</td>';
+      for(var k2 = 0; k2 < names.length; k2++){
+        var v2 = mo.parts[k2+1] || 0;
+        mh += '<td>' + (v2 ? (kinds[k2] === 'fee' ? '-' : '') + money(v2) : '—') + '</td>';
+      }
+      mh += '<td>' + (mo.fee ? '-' + money(mo.fee) : '—') + '</td>' +
+            '<td>' + money(mo.principal + mo.held - r.feeAtEnd) + '</td></tr>';
+    }
+    $('monthBody').innerHTML = mh || '<tr><td colspan="' + (names.length + 4) + '" style="color:var(--dim)">还没有期限</td></tr>';
+
+    // quick highlight
+    var years = Math.round(num(state.years));
+    var btns = $('quick').querySelectorAll('button');
+    for(var b = 0; b < btns.length; b++){
+      var on = Number(btns[b].getAttribute('data-y')) === years && Math.round(num(state.months)) === 0;
+      btns[b].className = on ? 'on' : '';
+    }
+  }
+
+  function recalc(){
+    save();
+    render(simulate(state));
+  }
+
+  /* ---------- 额外项目 ---------- */
+  var CYCLE_TEXT = {
+    daily: '按日计 · 月末结',
+    monthly: '每月结算',
+    yearly: '每年结算',
+    once: '一次性'
+  };
+
+  function renderExtras(){
+    var host = $('extraList');
+    if(!state.extras.length){
+      host.innerHTML = '<p class="empty">还没有额外项目。可以加「利息」或「手续费」，按比例或填固定金额都行。</p>';
+      return;
+    }
+    var html = '';
+    for(var i = 0; i < state.extras.length; i++){
+      var e = state.extras[i];
+      var isFee = e.kind === 'fee';
+      var isAmt = e.mode === 'amount';
+      var val = isAmt ? (e.amount == null ? 0 : e.amount) : (e.rate == null ? 0 : e.rate);
+      var opts = '';
+      for(var c in CYCLE_TEXT){
+        opts += '<option value="' + c + '"' + ((e.cycle||'monthly') === c ? ' selected' : '') + '>' + CYCLE_TEXT[c] + '</option>';
+      }
+      html +=
+        '<div class="ex" data-i="' + i + '">' +
+          '<div class="ex-top">' +
+            '<input class="ex-name" data-f="name" value="' + esc(e.name) + '" maxlength="14" placeholder="项目名称">' +
+            '<button class="del" data-del="' + i + '">✕</button>' +
+          '</div>' +
+          '<div class="ex-grid">' +
+            '<select data-f="kind">' +
+              '<option value="interest"' + (isFee ? '' : ' selected') + '>利息</option>' +
+              '<option value="fee"' + (isFee ? ' selected' : '') + '>手续费</option>' +
+            '</select>' +
+            '<select data-f="mode">' +
+              '<option value="percent"' + (isAmt ? '' : ' selected') + '>按比例</option>' +
+              '<option value="amount"' + (isAmt ? ' selected' : '') + '>固定金额</option>' +
+            '</select>' +
+            '<div class="iw"><input type="number" step="any" min="0" inputmode="decimal" data-f="value" value="' + val + '"><i>' + (isAmt ? '元' : '%') + '</i></div>' +
+            '<select data-f="cycle">' + opts + '</select>' +
+            '<label class="cmp" style="display:' + (isFee ? 'none' : 'flex') + '">' +
+              '<input type="checkbox" data-f="compound"' + (e.compound === false ? '' : ' checked') + '> 复利' +
+            '</label>' +
+          '</div>' +
+        '</div>';
+    }
+    host.innerHTML = html;
+  }
+
+  /* ---------- 绑定 ---------- */
+  function fillInputs(){
+    $('principal').value = state.principal;
+    $('existing').value = state.existing;
+    $('rate').value = state.rate;
+    $('feeRate').value = state.feeRate;
+    $('years').value = state.years;
+    $('months').value = state.months;
+    $('start').value = state.start;
+    $('feeMode').value = state.feeMode;
+    $('dayBasis').value = String(state.dayBasis);
+  }
+
+  function numBind(id, key, int){
+    var el = $(id);
+    el.addEventListener('input', function(){
+      var raw = el.value;
+      var v = raw === '' ? 0 : parseFloat(raw);
+      if(!isFinite(v)) v = 0;
+      if(int) v = Math.round(v);
+      if(v < 0) v = 0;
+      state[key] = v;
+      recalc();
+    });
+  }
+
+  numBind('principal','principal');
+  numBind('existing','existing');
+  numBind('rate','rate');
+  numBind('feeRate','feeRate');
+  numBind('years','years',true);
+  numBind('months','months',true);
+
+  $('start').addEventListener('input', function(){
+    state.start = $('start').value || todayISO();
+    recalc();
+  });
+  $('feeMode').addEventListener('change', function(){
+    state.feeMode = $('feeMode').value;
+    recalc();
+  });
+  $('dayBasis').addEventListener('change', function(){
+    state.dayBasis = Number($('dayBasis').value) === 360 ? 360 : 365;
+    recalc();
+  });
+
+  $('quick').addEventListener('click', function(ev){
+    var btn = ev.target.closest('button');
+    if(!btn) return;
+    var y = Number(btn.getAttribute('data-y'));
+    state.years = y;
+    state.months = 0;
+    $('years').value = y;
+    $('months').value = 0;
+    recalc();
+  });
+
+  $('addExtra').addEventListener('click', function(){
+    state.extras.push({
+      name: state.extras.length ? '附加项目 ' + (state.extras.length+1) : '附加利息',
+      kind: 'interest',
+      mode: 'percent',
+      rate: 0.5,
+      amount: 0,
+      cycle: 'monthly',
+      compound: true
+    });
+    renderExtras();
+    recalc();
+  });
+
+  $('extraList').addEventListener('click', function(ev){
+    var btn = ev.target.closest('.del');
+    if(!btn) return;
+    var i = Number(btn.getAttribute('data-del'));
+    state.extras.splice(i, 1);
+    renderExtras();
+    recalc();
+  });
+
+  function onExtraChange(ev){
+    var box = ev.target.closest('.ex');
+    if(!box) return;
+    var i = Number(box.getAttribute('data-i'));
+    var f = ev.target.getAttribute('data-f');
+    if(f == null || !state.extras[i]) return;
+
+    if(f === 'compound'){
+      state.extras[i].compound = ev.target.checked;
+    } else if(f === 'name'){
+      state.extras[i].name = ev.target.value;
+    } else if(f === 'value'){
+      var v = ev.target.value === '' ? 0 : (parseFloat(ev.target.value) || 0);
+      if(state.extras[i].mode === 'amount') state.extras[i].amount = v;
+      else state.extras[i].rate = v;
+    } else if(f === 'mode'){
+      state.extras[i].mode = ev.target.value;
+      var isAmt = ev.target.value === 'amount';
+      var inp = box.querySelector('[data-f="value"]');
+      var unit = box.querySelector('.iw i');
+      if(inp) inp.value = isAmt ? (state.extras[i].amount == null ? 0 : state.extras[i].amount) : (state.extras[i].rate == null ? 0 : state.extras[i].rate);
+      if(unit) unit.textContent = isAmt ? '元' : '%';
+    } else {
+      state.extras[i][f] = ev.target.value;
+      if(f === 'kind'){
+        var cmp = box.querySelector('.cmp');
+        if(cmp) cmp.style.display = ev.target.value === 'fee' ? 'none' : 'flex';
+      }
+    }
+    recalc();
+  }
+  $('extraList').addEventListener('input', onExtraChange);
+  $('extraList').addEventListener('change', onExtraChange);
+
+  /* ---------- 导出 ---------- */
+  function toast(msg){
+    var t = $('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.className = 'on';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.className = ''; }, 2600);
+  }
+
+  function buildStandalone(){
+    var clone = document.documentElement.cloneNode(true);
+    var wipe = ['#yearBody','#monthBody','#extraList','#spark'];
+    for(var w = 0; w < wipe.length; w++){
+      var node = clone.querySelector(wipe[w]);
+      if(node) node.innerHTML = '';
+    }
+    var fields = clone.querySelectorAll('input, select');
+    for(var i = 0; i < fields.length; i++) fields[i].removeAttribute('value');
+    return '<!doctype html>' + String.fromCharCode(10) + clone.outerHTML;
+  }
+
+  function exportFile(){
+    var html, blob, name = '复利计算器.html';
+    try{
+      html = buildStandalone();
+      blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    }catch(e){ toast('导出失败'); return; }
+
+    if(window.PolarisRoom && typeof PolarisRoom.saveFile === 'function'){
+      PolarisRoom.saveFile(blob, name).then(function(res){
+        if(res && res.status === 'saved') toast('已保存，去文件 App 里发给别人');
+        else if(res && res.status === 'cancelled') toast('已取消');
+        else toast('保存失败');
+      }).catch(function(){ toast('保存失败'); });
+      return;
+    }
+
+    try{
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+      toast('已下载到本机');
+    }catch(e2){ toast('导出失败'); }
+  }
+
+  $('exportBtn').addEventListener('click', exportFile);
+
+  /* ---------- 导出 CSV ---------- */
+  function saveBlob(blob, name, okMsg){
+    if(window.PolarisRoom && typeof PolarisRoom.saveFile === 'function'){
+      PolarisRoom.saveFile(blob, name).then(function(res){
+        if(res && res.status === 'saved') toast(okMsg || '已保存');
+        else if(res && res.status === 'cancelled') toast('已取消');
+        else toast('保存失败');
+      }).catch(function(){ toast('保存失败'); });
+      return;
+    }
+    try{
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+      toast(okMsg || '已下载');
+    }catch(e){ toast('导出失败'); }
+  }
+
+  function csvCell(v){
+    var s = String(v == null ? '' : v);
+    if(/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function num2(v){ return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
+
+  function extraHead(names, kinds){
+    var arr = [];
+    for(var i = 0; i < names.length; i++){
+      arr.push(names[i] + (kinds[i] === 'fee' ? '（手续费）' : '（利息）'));
+    }
+    return arr;
+  }
+
+  function buildCsv(){
+    var r = simulate(state);
+    var names = r.extraNames || [];
+    var kinds = r.extraKinds || [];
+    var scope = $('exportScope').value;
+    var lines = [];
+
+    if(scope === 'year' || scope === 'both'){
+      lines.push('年度明细');
+      lines.push(['年', '基础利息'].concat(extraHead(names, kinds), ['手续费合计', '年末总额', '累计利息']).map(csvCell).join(','));
+      var cum = 0;
+      for(var y = 0; y < r.yearRows.length; y++){
+        var row = r.yearRows[y];
+        cum += row.interest;
+        var line = ['第 ' + row.year + ' 年' + (row.months < 12 ? '（' + row.months + '个月）' : ''), num2(row.parts[0])];
+        for(var k = 0; k < names.length; k++){
+          var v = row.parts[k+1] || 0;
+          line.push(num2(kinds[k] === 'fee' ? -v : v));
+        }
+        var yFee = (row.fee || 0) + (row.year === 1 ? r.depositFee : 0);
+        line.push(num2(-yFee), num2(row.endPrincipal + row.held - r.feeAtEnd), num2(cum));
+        lines.push(line.map(csvCell).join(','));
+      }
+      lines.push(['合计', num2(r.totalInterest)].map(csvCell).join(','));
+      if(scope === 'both') lines.push('');
+    }
+
+    if(scope === 'month' || scope === 'both'){
+      lines.push('月度明细');
+      lines.push(['期间', '基础利息'].concat(extraHead(names, kinds), ['手续费合计', '月末总额']).map(csvCell).join(','));
+      for(var mo = 0; mo < r.monthRows.length; mo++){
+        var mrow = r.monthRows[mo];
+        var mline = [mrow.label, num2(mrow.parts[0])];
+        for(var k2 = 0; k2 < names.length; k2++){
+          var v2 = mrow.parts[k2+1] || 0;
+          mline.push(num2(kinds[k2] === 'fee' ? -v2 : v2));
+        }
+        mline.push(num2(-(mrow.fee || 0)), num2(mrow.principal + mrow.held - r.feeAtEnd));
+        lines.push(mline.map(csvCell).join(','));
+      }
+    }
+
+    return lines.join('\n');
+  }
+
+  function exportCsv(){
+    try{
+      var csv = buildCsv();
+      var scope = $('exportScope').value;
+      var tag = scope === 'year' ? '年度明细' : (scope === 'month' ? '月度明细' : '年度月度明细');
+      var blob = new Blob([String.fromCharCode(65279) + csv], {type: 'text/csv;charset=utf-8'});
+      saveBlob(blob, '复利计算器_' + tag + '.csv', '已保存，可用 Excel 打开');
+    }catch(e){ toast('导出失败'); }
+  }
+
+  $('exportCsv').addEventListener('click', exportCsv);
+
+  /* ---------- 启动 ---------- */
+  fillInputs();
+  renderExtras();
+  recalc();
+})();
 </script>
-</body>
-</html>
+
+
+</body></html>
