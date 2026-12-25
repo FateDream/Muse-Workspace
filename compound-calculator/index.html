@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head data-polaris-auto-key="auto:head:0" data-polaris-persist-bound="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data: aru-surface:; style-src 'unsafe-inline' blob: data: aru-surface:; img-src blob: data: aru-surface:; font-src blob: data: aru-surface:; media-src blob: data: aru-surface:; connect-src aru-surface:; worker-src blob: data: aru-surface:; manifest-src aru-surface:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta charset="utf-8" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-polaris-persist-bound="1">
-<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.2</title>
+<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.3</title>
 <style data-polaris-auto-key="auto:style:0" data-polaris-persist-bound="1">
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -34,7 +34,7 @@ body{
 }
 .eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .verbtn{border:0;background:transparent;color:var(--accent);font:inherit;letter-spacing:.12em;padding:0;cursor:pointer;text-transform:uppercase}
-.changelog{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:4px}
+.changelog{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:4px;max-height:320px;overflow-y:auto}
 .changelog.on{display:block}
 .big{font-size:clamp(27px,8.2vw,36px);font-weight:650;letter-spacing:-.025em;line-height:1.15;margin-top:5px;word-break:break-all}
 .sub{font-size:12px;color:var(--dim);margin-top:4px}
@@ -100,7 +100,7 @@ th,td{padding:7px 6px;text-align:right;white-space:nowrap;border-bottom:1px soli
 th:first-child,td:first-child{text-align:left}
 th{color:var(--dim);font-weight:500;font-size:11px;position:sticky;top:0;background:var(--card)}
 tr:last-child td{border-bottom:0}
-#monthWrap{max-height:320px}
+#monthWrap,#yearWrap{max-height:320px}
 details summary{cursor:pointer;font-size:13px;font-weight:650;list-style:none;display:flex;justify-content:space-between;align-items:center;outline:none}
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:'展开';font-size:12px;color:var(--accent);font-weight:650}
@@ -120,7 +120,7 @@ details[open] summary{margin-bottom:10px}
 <div class="app" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
 
   <section class="hero" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <div class="eyebrow">到期总额 · <button class="verbtn" id="verBtn" type="button">v1.1.2</button></div>
+    <div class="eyebrow">到期总额 · <button class="verbtn" id="verBtn" type="button">v1.1.3</button></div>
     <div class="big" id="bigTotal" data-polaris-persist-bound="1">¥10,990.86</div>
     <div class="sub" id="subLine" data-polaris-persist-bound="1">5 年 · 2026年12月2日 → 2031年12月2日</div>
     <div class="chips" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
@@ -132,6 +132,7 @@ details[open] summary{margin-bottom:10px}
     <div class="spark" id="spark" data-polaris-persist-bound="1"></div>
     <div class="changelog" id="changelog">
       <p class="hint"><b>更新日志</b></p>
+      <p class="hint"><b>v1.1.3（2026-12-25）</b><br>· 修复额外支付手续费重复扣费：到期资产不再重复扣除，总投入计入额外手续费，净收益与回报率口径一致；期初行与每年明细同步修正。<br>· 期限上限 100 年，避免超长年限卡死或结果不完整。<br>· 按年项目新增选项：不满整年可选择不结算或按月折算（默认不结算，与旧版一致）。<br>· 去掉“导出成网页文件”，保留 CSV 导出。<br>· 更新日志面板、每年明细限高 320px 内部滚动，与逐月明细一致。</p>
       <p class="hint"><b>v1.1.2（2026-12-25）</b><br>· 期初行补上存入手续费：逐月明细第一行“期初”现在会显示存入时扣除的手续费和扣除后的期初总额，不再只记额外的一次性项目。</p>
       <p class="hint"><b>v1.1.1（2026-12-25）</b><br>· 更新日志改为点版本号展开，不占一级界面；文件夹里另有 CHANGELOG.md。</p>
       <p class="hint"><b>v1.1.0（2026-12-25）</b><br>· 修复对账问题：一次性利息/手续费以前只进总计、不进明细表，现在逐月明细最上面单独加“期初”一行记账，每年明细第一年和导出的 CSV 同步包含，明细与总计能对上账。计算结果不变。<br>· 页面顶部显示版本号，方便确认网页是否已更新。</p>
@@ -155,7 +156,7 @@ details[open] summary{margin-bottom:10px}
         <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="feeRate" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">%</i></div>
       </label>
       <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">期限 · 年</span>
-        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="years" type="number" step="1" min="0" inputmode="numeric" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">年</i></div>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="years" type="number" step="1" min="0" max="100" inputmode="numeric" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">年</i></div>
       </label>
       <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">期限 · 月</span>
         <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="months" type="number" step="1" min="0" inputmode="numeric" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">月</i></div>
@@ -183,10 +184,6 @@ details[open] summary{margin-bottom:10px}
       <button data-y="10" data-polaris-auto-key="auto:button:0" data-polaris-persist-bound="1" class="">10 年</button>
     </div>
     <p class="hint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">原有本金和本次新存一起从起始日期开始计息，手续费只对新存入收。</p>
-    <div class="share-row" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
-      <button class="share" id="exportBtn" data-polaris-persist-bound="1">导出成网页文件，发给别人用</button>
-      <p class="tinyhint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">导出的是一个独立的 .html 文件，任何浏览器都能打开，不需要 Aru。对方的使用数据存在他自己的浏览器里。</p>
-    </div>
   </section>
 
   <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
@@ -219,7 +216,7 @@ details[open] summary{margin-bottom:10px}
 
   <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
     <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">每年明细</h2>
-    <div class="tablewrap" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+    <div class="tablewrap" id="yearWrap" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
       <table data-polaris-auto-key="auto:table:0" data-polaris-persist-bound="1">
         <thead id="yearHead" data-polaris-persist-bound="1"><tr data-polaris-auto-key="auto:tr:0" data-polaris-persist-bound="1"><th>年</th><th>基础利息</th><th>项目 1</th><th>手续费合计</th><th>年末总额</th><th>累计利息</th></tr></thead>
         <tbody id="yearBody" data-polaris-persist-bound="1"></tbody>
@@ -355,7 +352,7 @@ details[open] summary{margin-bottom:10px}
     var depositFee = deposit * feeRate;
     var basis = num(s.dayBasis) === 360 ? 360 : 365;
     var dayRate = Math.max(0, num(s.rate)) / 100 / basis;
-    var totalMonths = Math.max(0, Math.round(num(s.years))*12 + Math.round(num(s.months)));
+    var totalMonths = Math.min(1200, Math.max(0, Math.round(num(s.years))*12 + Math.round(num(s.months))));
     var isAdd = s.feeMode === 'add';
 
     var extras = (s.extras||[]).map(function(e){
@@ -366,7 +363,8 @@ details[open] summary{margin-bottom:10px}
         rate: Math.max(0, num(e.rate)) / 100,
         amount: Math.max(0, num(e.amount)),
         cycle: ['daily','monthly','yearly','once'].indexOf(e.cycle) >= 0 ? e.cycle : 'monthly',
-        compound: e.compound !== false
+        compound: e.compound !== false,
+        partial: e.partial === 'prorate' ? 'prorate' : 'skip'
       };
     });
 
@@ -455,11 +453,14 @@ details[open] summary{margin-bottom:10px}
 
           monthIndex++;
 
-          if(monthIndex % 12 === 0){
+          if(monthIndex % 12 === 0 || isEnd){
             for(var m = 0; m < extras.length; m++){
               var ey = extras[m];
               if(ey.cycle !== 'yearly') continue;
-              var ay = ey.mode === 'amount' ? ey.amount : Math.max(p,0) * ey.rate;
+              var yFactor = monthIndex % 12 === 0 ? 1
+                : (ey.partial === 'prorate' ? (totalMonths % 12) / 12 : 0);
+              if(!yFactor) continue;
+              var ay = (ey.mode === 'amount' ? ey.amount : Math.max(p,0) * ey.rate) * yFactor;
               if(!ay) continue;
               parts[m+1] += ay;
               if(ey.kind === 'interest'){
@@ -487,9 +488,9 @@ details[open] summary{margin-bottom:10px}
       }
     }
 
-    if(hasOnce || depositFee > 0){
+    if(hasOnce || (depositFee > 0 && !isAdd)){
       monthRows.unshift({
-        label: '期初', interest: onceInterest, fee: onceFee + depositFee,
+        label: '期初', interest: onceInterest, fee: onceFee + (isAdd ? 0 : depositFee),
         principal: oncePrincipal, held: onceHeld, parts: onceParts.slice()
       });
       if(yearRows.length){
@@ -501,9 +502,11 @@ details[open] summary{margin-bottom:10px}
       }
     }
 
-    var feeAtEnd = isAdd ? depositFee : 0;
-    var result = p + held - feeAtEnd;
-    var totalIn = existing + deposit;
+    // 额外支付手续费不从账户资产中扣除，但属于用户实际投入成本。
+    // 从存入金额中扣除时，手续费已包含在原始存入金额内，不重复计入总投入。
+    var feeAtEnd = 0;
+    var result = p + held;
+    var totalIn = existing + deposit + (isAdd ? depositFee : 0);
     var net = result - totalIn;
     var roi = totalIn > 0 ? net / totalIn : 0;
     var yearsF = totalMonths / 12;
@@ -598,8 +601,12 @@ details[open] summary{margin-bottom:10px}
     $('d7').textContent = money(r.existing);
     $('rowExisting').style.display = r.existing > 0 ? 'flex' : 'none';
     $('d0').textContent = money(r.deposit);
-    $('d1').textContent = (r.depositFee > 0 ? '-' : '') + money(r.depositFee);
+    $('d1').previousElementSibling.textContent = r.feeMode === 'add'
+      ? '存入手续费（额外支付）' : '存入手续费（从存入扣除）';
+    $('d1').textContent = (r.depositFee > 0 && r.feeMode !== 'add' ? '-' : (r.depositFee > 0 ? '+' : '')) + money(r.depositFee);
     $('d2').textContent = money(r.p0);
+    $('d8').previousElementSibling.textContent = r.feeMode === 'add'
+      ? '总投入（含额外手续费）' : '总投入（原有 + 新存）';
     $('d8').textContent = money(r.totalIn);
     $('d3').textContent = '+' + money(r.totalInterest);
     $('d4').textContent = money(r.totalFeeAll);
@@ -626,7 +633,7 @@ details[open] summary{margin-bottom:10px}
         var v1 = y.parts[k1+1] || 0;
         yh += '<td>' + (v1 ? (kinds[k1] === 'fee' ? '-' : '') + money(v1) : '—') + '</td>';
       }
-      var yFee = (y.fee || 0) + (y.year === 1 ? r.depositFee : 0);
+      var yFee = (y.fee || 0) + (y.year === 1 && r.feeMode !== 'add' ? r.depositFee : 0);
       yh += '<td>' + (yFee ? '-' + money(yFee) : '—') + '</td>' +
             '<td>' + money(netAt(y, r)) + '</td>' +
             '<td>' + money(cum) + '</td></tr>';
@@ -708,6 +715,10 @@ details[open] summary{margin-bottom:10px}
             '</select>' +
             '<div class="iw"><input type="number" step="any" min="0" inputmode="decimal" data-f="value" value="' + val + '"><i>' + (isAmt ? '元' : '%') + '</i></div>' +
             '<select data-f="cycle">' + opts + '</select>' +
+            '<select data-f="partial" style="display:' + ((e.cycle||'monthly') === 'yearly' ? '' : 'none') + '">' +
+              '<option value="skip"' + (e.partial === 'prorate' ? '' : ' selected') + '>不满整年不结算</option>' +
+              '<option value="prorate"' + (e.partial === 'prorate' ? ' selected' : '') + '>不满整年按月折算</option>' +
+            '</select>' +
             '<label class="cmp" style="display:' + (isFee ? 'none' : 'flex') + '">' +
               '<input type="checkbox" data-f="compound"' + (e.compound === false ? '' : ' checked') + '> 复利' +
             '</label>' +
@@ -738,6 +749,7 @@ details[open] summary{margin-bottom:10px}
       if(!isFinite(v)) v = 0;
       if(int) v = Math.round(v);
       if(v < 0) v = 0;
+      if(key === 'years' && v > 100) v = 100;
       state[key] = v;
       recalc();
     });
@@ -782,7 +794,8 @@ details[open] summary{margin-bottom:10px}
       rate: 0.5,
       amount: 0,
       cycle: 'monthly',
-      compound: true
+      compound: true,
+      partial: 'skip'
     });
     renderExtras();
     recalc();
@@ -825,6 +838,10 @@ details[open] summary{margin-bottom:10px}
         var cmp = box.querySelector('.cmp');
         if(cmp) cmp.style.display = ev.target.value === 'fee' ? 'none' : 'flex';
       }
+      if(f === 'cycle'){
+        var part = box.querySelector('[data-f="partial"]');
+        if(part) part.style.display = ev.target.value === 'yearly' ? '' : 'none';
+      }
     }
     recalc();
   }
@@ -840,46 +857,6 @@ details[open] summary{margin-bottom:10px}
     clearTimeout(toast._t);
     toast._t = setTimeout(function(){ t.className = ''; }, 2600);
   }
-
-  function buildStandalone(){
-    var clone = document.documentElement.cloneNode(true);
-    var wipe = ['#yearBody','#monthBody','#extraList','#spark'];
-    for(var w = 0; w < wipe.length; w++){
-      var node = clone.querySelector(wipe[w]);
-      if(node) node.innerHTML = '';
-    }
-    var fields = clone.querySelectorAll('input, select');
-    for(var i = 0; i < fields.length; i++) fields[i].removeAttribute('value');
-    return '<!doctype html>' + String.fromCharCode(10) + clone.outerHTML;
-  }
-
-  function exportFile(){
-    var html, blob, name = '复利计算器.html';
-    try{
-      html = buildStandalone();
-      blob = new Blob([html], {type:'text/html;charset=utf-8'});
-    }catch(e){ toast('导出失败'); return; }
-
-    if(window.PolarisRoom && typeof PolarisRoom.saveFile === 'function'){
-      PolarisRoom.saveFile(blob, name).then(function(res){
-        if(res && res.status === 'saved') toast('已保存，去文件 App 里发给别人');
-        else if(res && res.status === 'cancelled') toast('已取消');
-        else toast('保存失败');
-      }).catch(function(){ toast('保存失败'); });
-      return;
-    }
-
-    try{
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
-      toast('已下载到本机');
-    }catch(e2){ toast('导出失败'); }
-  }
-
-  $('exportBtn').addEventListener('click', exportFile);
 
   /* ---------- 导出 CSV ---------- */
   function saveBlob(blob, name, okMsg){
@@ -936,7 +913,7 @@ details[open] summary{margin-bottom:10px}
           var v = row.parts[k+1] || 0;
           line.push(num2(kinds[k] === 'fee' ? -v : v));
         }
-        var yFee = (row.fee || 0) + (row.year === 1 ? r.depositFee : 0);
+        var yFee = (row.fee || 0) + (row.year === 1 && r.feeMode !== 'add' ? r.depositFee : 0);
         line.push(num2(-yFee), num2(row.endPrincipal + row.held - r.feeAtEnd), num2(cum));
         lines.push(line.map(csvCell).join(','));
       }
