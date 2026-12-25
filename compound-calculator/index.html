@@ -363,18 +363,27 @@ details[open] summary{margin-bottom:10px}
     var held = 0;
     var totalInterest = 0;
     var totalFee = 0;
+    var onceParts = [0];
+    extras.forEach(function(){ onceParts.push(0); });
+    var onceInterest = 0;
+    var onceFee = 0;
+    var hasOnce = false;
 
     // 一次性项目
-    extras.forEach(function(e){
+    extras.forEach(function(e, ei){
       if(e.cycle !== 'once') return;
+      hasOnce = true;
       var amt = e.mode === 'amount' ? e.amount : Math.max(p, 0) * e.rate;
+      onceParts[ei + 1] = amt;
       if(e.kind === 'interest'){
-        totalInterest += amt;
+        totalInterest += amt; onceInterest += amt;
         if(e.compound) p += amt; else held += amt;
       } else {
-        totalFee += amt; p -= amt;
+        totalFee += amt; onceFee += amt; p -= amt;
       }
     });
+    var oncePrincipal = p;
+    var onceHeld = held;
 
     var startDate = parseDate(s.start);
     var endDate = addMonths(startDate, totalMonths);
@@ -464,6 +473,20 @@ details[open] summary{margin-bottom:10px}
           }
         }
         d = next;
+      }
+    }
+
+    if(hasOnce){
+      monthRows.unshift({
+        label: '期初', interest: onceInterest, fee: onceFee,
+        principal: oncePrincipal, held: onceHeld, parts: onceParts.slice()
+      });
+      if(yearRows.length){
+        yearRows[0].interest += onceInterest;
+        yearRows[0].fee += onceFee;
+        for(var oi = 1; oi < onceParts.length; oi++){
+          yearRows[0].parts[oi] += onceParts[oi];
+        }
       }
     }
 
