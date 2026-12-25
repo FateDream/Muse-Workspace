@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head data-polaris-auto-key="auto:head:0" data-polaris-persist-bound="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data: aru-surface:; style-src 'unsafe-inline' blob: data: aru-surface:; img-src blob: data: aru-surface:; font-src blob: data: aru-surface:; media-src blob: data: aru-surface:; connect-src aru-surface:; worker-src blob: data: aru-surface:; manifest-src aru-surface:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta charset="utf-8" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-polaris-persist-bound="1">
-<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.0</title>
+<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.1</title>
 <style data-polaris-auto-key="auto:style:0" data-polaris-persist-bound="1">
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -33,6 +33,9 @@ body{
   border:1px solid var(--line);border-radius:var(--r);padding:16px;
 }
 .eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.verbtn{border:0;background:transparent;color:var(--accent);font:inherit;letter-spacing:.12em;padding:0;cursor:pointer;text-transform:uppercase}
+.changelog{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:4px}
+.changelog.on{display:block}
 .big{font-size:clamp(27px,8.2vw,36px);font-weight:650;letter-spacing:-.025em;line-height:1.15;margin-top:5px;word-break:break-all}
 .sub{font-size:12px;color:var(--dim);margin-top:4px}
 .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
@@ -117,7 +120,7 @@ details[open] summary{margin-bottom:10px}
 <div class="app" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
 
   <section class="hero" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <div class="eyebrow" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">到期总额 · v1.1.0</div>
+    <div class="eyebrow">到期总额 · <button class="verbtn" id="verBtn" type="button">v1.1.1</button></div>
     <div class="big" id="bigTotal" data-polaris-persist-bound="1">¥10,990.86</div>
     <div class="sub" id="subLine" data-polaris-persist-bound="1">5 年 · 2026年12月2日 → 2031年12月2日</div>
     <div class="chips" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
@@ -127,6 +130,12 @@ details[open] summary{margin-bottom:10px}
       <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">年化回报</span><b id="kCagr" data-polaris-persist-bound="1">1.91%/年</b></div>
     </div>
     <div class="spark" id="spark" data-polaris-persist-bound="1"></div>
+    <div class="changelog" id="changelog">
+      <p class="hint"><b>更新日志</b></p>
+      <p class="hint"><b>v1.1.1（2026-12-25）</b><br>· 更新日志改为点版本号展开，不占一级界面；文件夹里另有 CHANGELOG.md。</p>
+      <p class="hint"><b>v1.1.0（2026-12-25）</b><br>· 修复对账问题：一次性利息/手续费以前只进总计、不进明细表，现在逐月明细最上面单独加“期初”一行记账，每年明细第一年和导出的 CSV 同步包含，明细与总计能对上账。计算结果不变。<br>· 页面顶部显示版本号，方便确认网页是否已更新。</p>
+      <p class="hint"><b>v1.0.0（原版）</b><br>· Aru + DeepSeek Flash 制作：新存入与原有本金、存入手续费两种收法、365/360 日计息基准、额外利息/手续费项目、每年与逐月明细、本地保存、导出网页与 CSV。</p>
+    </div>
   </section>
 
   <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
@@ -965,6 +974,10 @@ details[open] summary{margin-bottom:10px}
   $('exportCsv').addEventListener('click', exportCsv);
 
   /* ---------- 启动 ---------- */
+  $('verBtn').addEventListener('click', function(){
+    $('changelog').classList.toggle('on');
+  });
+
   fillInputs();
   renderExtras();
   recalc();
