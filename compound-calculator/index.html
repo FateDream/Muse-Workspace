@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head data-polaris-auto-key="auto:head:0" data-polaris-persist-bound="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data: aru-surface:; style-src 'unsafe-inline' blob: data: aru-surface:; img-src blob: data: aru-surface:; font-src blob: data: aru-surface:; media-src blob: data: aru-surface:; connect-src aru-surface:; worker-src blob: data: aru-surface:; manifest-src aru-surface:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta charset="utf-8" data-polaris-auto-key="auto:meta:0" data-polaris-persist-bound="1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-polaris-persist-bound="1">
-<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.4</title>
+<title data-polaris-auto-key="auto:title:0" data-polaris-persist-bound="1">复利计算器 v1.1.5</title>
 <style data-polaris-auto-key="auto:style:0" data-polaris-persist-bound="1">
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -20,7 +20,7 @@
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--ink);
-  font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+  font:calc(15px * var(--fs,1))/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
   font-variant-numeric:tabular-nums;
   padding:14px 14px calc(30px + env(safe-area-inset-bottom));
@@ -32,87 +32,89 @@ body{
   background:linear-gradient(165deg,var(--card) 0%,var(--soft) 130%);
   border:1px solid var(--line);border-radius:var(--r);padding:16px;
 }
-.eyebrow{font-size:11.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.eyebrow{font-size:calc(11.5px * var(--fs,1));letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .verbtn{border:0;background:transparent;color:var(--accent);font:inherit;letter-spacing:.12em;padding:0;cursor:pointer;text-transform:uppercase}
 .changelog{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:4px;max-height:320px;overflow-y:auto}
 .changelog.on{display:block}
 .big{font-size:clamp(27px,8.2vw,36px);font-weight:650;letter-spacing:-.025em;line-height:1.15;margin-top:5px;word-break:break-all}
-.sub{font-size:12px;color:var(--dim);margin-top:4px}
+.sub{font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:4px}
 .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
-.chip span{display:block;font-size:11px;color:var(--dim);letter-spacing:.02em}
-.chip b{display:block;font-size:14.5px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+.chip span{display:block;font-size:calc(11px * var(--fs,1));color:var(--dim);letter-spacing:.02em}
+.chip b{display:block;font-size:calc(14.5px * var(--fs,1));font-weight:600;margin-top:2px;letter-spacing:-.01em}
 .spark{margin-top:12px}
+.fsbtn{border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:2px 9px;font:inherit;font-size:calc(11.5px * var(--fs,1));font-weight:650;cursor:pointer}
+tr.be td{background:var(--soft);font-weight:650}
 .spark svg{display:block;width:100%;height:56px}
 
 /* card */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.card h2{font-size:13px;font-weight:650;letter-spacing:.02em;margin:0 0 12px}
+.card h2{font-size:calc(13px * var(--fs,1));font-weight:650;letter-spacing:.02em;margin:0 0 12px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .sec-head h2{margin:0}
-.add{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;font-weight:650}
+.add{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:5px 13px;font:inherit;font-size:calc(12.5px * var(--fs,1));font-weight:650}
 .add:active{background:var(--soft)}
 
 /* fields */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .f{display:flex;flex-direction:column;gap:5px}
-.f>span{font-size:11.5px;color:var(--dim)}
+.f>span{font-size:calc(11.5px * var(--fs,1));color:var(--dim)}
 .full{grid-column:1/-1}
 .iw{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
 .iw input{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;width:100%;min-width:0;outline:none;padding:0}
-.iw i{font-style:normal;color:var(--dim);font-size:12.5px;flex:none}
-select{appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 11px;color:inherit;font:inherit;font-size:13.5px;width:100%;outline:none}
+.iw i{font-style:normal;color:var(--dim);font-size:calc(12.5px * var(--fs,1));flex:none}
+select{appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 11px;color:inherit;font:inherit;font-size:calc(13.5px * var(--fs,1));width:100%;outline:none}
 input[type=date]{width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;outline:none}
 .quick{display:flex;gap:8px;margin-top:12px}
-.quick button{flex:1;min-width:56px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:10px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:650}
+.quick button{flex:1;min-width:56px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:10px;padding:8px 0;font:inherit;font-size:calc(12.5px * var(--fs,1));font-weight:650}
 .quick button.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
 
 /* extras */
 .extras{display:flex;flex-direction:column;gap:10px}
 .ex{border:1px solid var(--line);border-radius:13px;padding:10px}
 .ex-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.ex-name{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);background:transparent;color:inherit;font:inherit;font-weight:650;font-size:13.5px;padding:3px 2px;outline:none}
-.del{border:0;background:transparent;color:var(--dim);font-size:14px;line-height:1;padding:5px 7px;border-radius:8px}
+.ex-name{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);background:transparent;color:inherit;font:inherit;font-weight:650;font-size:calc(13.5px * var(--fs,1));padding:3px 2px;outline:none}
+.del{border:0;background:transparent;color:var(--dim);font-size:calc(14px * var(--fs,1));line-height:1;padding:5px 7px;border-radius:8px}
 .del:active{background:var(--soft)}
 .ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ex-grid select{font-size:12.5px;padding:8px 9px}
-.cmp{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;justify-content:center}
+.ex-grid select{font-size:calc(12.5px * var(--fs,1));padding:8px 9px}
+.cmp{display:flex;align-items:center;gap:7px;font-size:calc(12.5px * var(--fs,1));color:var(--ink2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;justify-content:center}
 .cmp input{accent-color:var(--accent);width:15px;height:15px;margin:0}
-.empty{color:var(--dim);font-size:12.5px;margin:0 0 2px}
-.hint{font-size:11.5px;color:var(--dim);margin:11px 0 0;line-height:1.55}
+.empty{color:var(--dim);font-size:calc(12.5px * var(--fs,1));margin:0 0 2px}
+.hint{font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin:11px 0 0;line-height:1.55}
 
 /* results */
 .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .res{border:1px solid var(--line);border-radius:13px;padding:11px}
-.res span{display:block;font-size:11px;color:var(--dim)}
-.res b{display:block;font-size:16.5px;font-weight:650;margin-top:3px;letter-spacing:-.02em;word-break:break-all}
-.res i{display:block;font-style:normal;font-size:11.5px;color:var(--accent);margin-top:2px}
+.res span{display:block;font-size:calc(11px * var(--fs,1));color:var(--dim)}
+.res b{display:block;font-size:calc(16.5px * var(--fs,1));font-weight:650;margin-top:3px;letter-spacing:-.02em;word-break:break-all}
+.res i{display:block;font-style:normal;font-size:calc(11.5px * var(--fs,1));color:var(--accent);margin-top:2px}
 .kvs{display:flex;flex-direction:column}
-.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:calc(13px * var(--fs,1))}
 .kv:last-child{border-bottom:0;padding-bottom:0}
 .kv span{color:var(--ink2);flex:none}
 .kv b{font-weight:600;text-align:right;word-break:break-all}
 
 /* tables */
 .tablewrap{overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -3px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:calc(12.5px * var(--fs,1))}
 th,td{padding:7px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--dim);font-weight:500;font-size:11px;position:sticky;top:0;background:var(--card)}
+th{color:var(--dim);font-weight:500;font-size:calc(11px * var(--fs,1));position:sticky;top:0;background:var(--card)}
 tr:last-child td{border-bottom:0}
 #monthWrap,#yearWrap{max-height:320px}
-details summary{cursor:pointer;font-size:13px;font-weight:650;list-style:none;display:flex;justify-content:space-between;align-items:center;outline:none}
+details summary{cursor:pointer;font-size:calc(13px * var(--fs,1));font-weight:650;list-style:none;display:flex;justify-content:space-between;align-items:center;outline:none}
 details summary::-webkit-details-marker{display:none}
-details summary::after{content:'展开';font-size:12px;color:var(--accent);font-weight:650}
+details summary::after{content:'展开';font-size:calc(12px * var(--fs,1));color:var(--accent);font-weight:650}
 details[open] summary::after{content:'收起'}
 details[open] summary{margin-bottom:10px}
 
 /* share */
 .share-row{margin-top:12px}
-.share{width:100%;border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:650}
+.share{width:100%;border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:12px;padding:11px;font:inherit;font-size:calc(13px * var(--fs,1));font-weight:650}
 .share:active{background:var(--soft)}
-.tinyhint{font-size:11px;color:var(--dim);margin:7px 0 0;line-height:1.5}
-#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:rgba(20,20,20,.86);color:#fff;font-size:12.5px;padding:10px 15px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:99;max-width:86vw;text-align:center;line-height:1.4}
+.tinyhint{font-size:calc(11px * var(--fs,1));color:var(--dim);margin:7px 0 0;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:rgba(20,20,20,.86);color:#fff;font-size:calc(12.5px * var(--fs,1));padding:10px 15px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:99;max-width:86vw;text-align:center;line-height:1.4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
@@ -120,9 +122,12 @@ details[open] summary{margin-bottom:10px}
 <div class="app" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
 
   <section class="hero" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <div class="eyebrow">到期总额 · <button class="verbtn" id="calBtn" type="button">计息规则</button> · <button class="verbtn" id="verBtn" type="button">v1.1.4</button></div>
+    <div style="display:flex;align-items:flex-end;gap:8px"><div style="font-size:calc(22px * var(--fs,1));font-weight:700;letter-spacing:-.01em;line-height:1.1">复利计算器</div><button class="verbtn" id="verBtn" type="button" style="margin-bottom:1px;font-size:calc(11.5px * var(--fs,1))">v1.1.5</button></div>
+    <div class="eyebrow" style="margin-top:6px;display:flex;gap:14px;align-items:center"><button class="fsbtn" id="fsBtn" type="button">字号</button><button class="verbtn" id="calBtn" type="button">计息规则</button></div>
+    <div style="margin-top:14px;border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--card)"><div class="eyebrow">到期总额</div>
     <div class="big" id="bigTotal" data-polaris-persist-bound="1">¥10,990.86</div>
-    <div class="sub" id="subLine" data-polaris-persist-bound="1">5 年 · 2026年12月2日 → 2031年12月2日</div>
+      <div class="sub" id="bigUpper"></div>
+    <div class="sub" id="subLine" data-polaris-persist-bound="1">5 年 · 2026年12月2日 → 2031年12月2日</div></div>
     <div class="chips" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
       <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">利息合计</span><b id="kInterest" data-polaris-persist-bound="1">¥1,290.86</b></div>
       <div class="chip" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">手续费合计</span><b id="kFee" data-polaris-persist-bound="1">¥300.00</b></div>
@@ -136,6 +141,7 @@ details[open] summary{margin-bottom:10px}
     </div>
     <div class="changelog" id="changelog">
       <p class="hint"><b>更新日志</b></p>
+      <p class="hint"><b>v1.1.5（2026-12-26）</b><br>【新增】<br>· 回本提示：结果区显示账户总额首次达到总投入的月份与日期（手续费计入回本门槛，净收益转正即回本）；期限内未回本明说还差多少。曲线图标记回本点，逐月明细回本行高亮。<br>· 字号调整：顶部“字号”弹窗拖动缩放（80%–140%），带预览，设置保存在本机。<br>· 到期总额中文大写显示。<br>· 本金输入框千分位显示，编辑时自动去逗号。<br>· 分享：详情栏右上角按钮，点开弹窗。<br>· 分享链接可选带当前数据，别人打开即同一组参数。<br>· 详情可导出为图片，带预览，颜色跟随系统深浅模式。<br>【改动】<br>· 顶部排版调整：新增“复利计算器”标题，版本号移到标题右下方，到期总额单独成栏。<br>· 表格导出集成到分享弹窗，导出范围在弹窗里选，底部导出区移除。<br>· 每年/逐月明细收进详情卡，默认折叠，点开查看。</p>
       <p class="hint"><b>v1.1.4（2026-12-25）</b><br>· 修复“1 年后”卡片标签误导：期限不足 1 年时隐藏该卡片，只显示到期卡片，不再把不足一年的金额标成 1 年后。<br>· 修复逐月明细月份标签错位：期间列改为显示实际结算日期（如 2026-02-01），不再把计息月份标成结算月份；CSV 同步。<br>· 修复 CSV 合计行串列：年度与月度明细合计按列填写（基础利息、每个额外项目、手续费各自合计），月度明细补合计行，每列竖加对得上账。<br>· 新增“计息规则”说明，放在版本号前面，点开查看；与更新日志互斥展开，打开一个另一个自动缩回。<br>· 修复 iOS 网页版导出 CSV 没反应：iOS 改走系统分享保存文件，安卓与桌面保持浏览器下载；提示不再假报“已保存”。</p>
       <p class="hint"><b>v1.1.3（2026-12-25）</b><br>· 修复额外支付手续费重复扣费：到期资产不再重复扣除，总投入计入额外手续费，净收益与回报率口径一致；期初行与每年明细同步修正。<br>· 期限上限 100 年，避免超长年限卡死或结果不完整。<br>· 按年项目新增选项：不满整年可选择不结算或按月折算（默认不结算，与旧版一致）。<br>· 去掉“导出成网页文件”，保留 CSV 导出。<br>· 更新日志面板、每年明细限高 320px 内部滚动，与逐月明细一致。</p>
       <p class="hint"><b>v1.1.2（2026-12-25）</b><br>· 期初行补上存入手续费：逐月明细第一行“期初”现在会显示存入时扣除的手续费和扣除后的期初总额，不再只记额外的一次性项目。</p>
@@ -149,10 +155,10 @@ details[open] summary{margin-bottom:10px}
     <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">参数</h2>
     <div class="grid" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
       <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">本次新存入</span>
-        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="principal" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="principal" type="text" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
       </label>
       <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">账户原有本金</span>
-        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="existing" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
+        <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">¥</i><input id="existing" type="text" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"></div>
       </label>
       <label class="f" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">复利年利率</span>
         <div class="iw" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><input id="rate" type="number" step="any" min="0" inputmode="decimal" data-polaris-persist-bound="1"><i data-polaris-auto-key="auto:i:0" data-polaris-persist-bound="1">%</i></div>
@@ -201,7 +207,7 @@ details[open] summary{margin-bottom:10px}
   </section>
 
   <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">详情</h2>
+    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1" style="display:flex;align-items:center;justify-content:space-between">详情 <button class="fsbtn" id="shareFab" type="button">分享 ↗</button></h2>
     <div class="res-grid" id="resGrid" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
       <div class="res" id="y1Card" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">1 年后</span><b id="y1Total" data-polaris-persist-bound="1">¥9,945.30</b><i id="y1Int" data-polaris-persist-bound="1">利息 +¥245.30</i></div>
       <div class="res" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span id="endLabel" data-polaris-persist-bound="1">5 年后（到期）</span><b id="endTotal" data-polaris-persist-bound="1">¥10,990.86</b><i id="endInt" data-polaris-persist-bound="1">累计利息 +¥1,290.86</i></div>
@@ -216,20 +222,15 @@ details[open] summary{margin-bottom:10px}
       <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">手续费合计（含存入）</span><b id="d4" data-polaris-persist-bound="1">¥300.00</b></div>
       <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">平均每年利息</span><b id="d5" data-polaris-persist-bound="1">¥258.17</b></div>
       <div class="kv" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">回报率</span><b id="d6" data-polaris-persist-bound="1">9.91%</b></div>
+      <div class="kv"><span>回本</span><b id="dBe">—</b></div>
     </div>
-  </section>
-
-  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">每年明细</h2>
-    <div class="tablewrap" id="yearWrap" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
+    <details style="margin-top:12px"><summary>每年明细</summary><div class="tablewrap" id="yearWrap" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
       <table data-polaris-auto-key="auto:table:0" data-polaris-persist-bound="1">
         <thead id="yearHead" data-polaris-persist-bound="1"><tr data-polaris-auto-key="auto:tr:0" data-polaris-persist-bound="1"><th>年</th><th>基础利息</th><th>项目 1</th><th>手续费合计</th><th>年末总额</th><th>累计利息</th></tr></thead>
         <tbody id="yearBody" data-polaris-persist-bound="1"></tbody>
       </table>
     </div>
-  </section>
-
-  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
+  </details>
     <details data-polaris-auto-key="auto:details:0" data-polaris-persist-bound="1">
       <summary data-polaris-auto-key="auto:summary:0" data-polaris-persist-bound="1">逐月明细</summary>
       <div class="tablewrap" id="monthWrap" data-polaris-persist-bound="1">
@@ -241,24 +242,39 @@ details[open] summary{margin-bottom:10px}
     </details>
   </section>
 
-  <section class="card" data-polaris-auto-key="auto:section:0" data-polaris-persist-bound="1">
-    <h2 data-polaris-auto-key="auto:h2:0" data-polaris-persist-bound="1">导出表格</h2>
-    <label class="f full" data-polaris-auto-key="auto:label:0" data-polaris-persist-bound="1"><span data-polaris-auto-key="auto:span:0" data-polaris-persist-bound="1">导出范围</span>
-      <select id="exportScope" data-polaris-persist-bound="1">
-        <option value="year" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度明细</option>
-        <option value="month" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">月度明细</option>
-        <option value="both" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度 + 月度</option>
-      </select>
-    </label>
-    <div class="share-row" data-polaris-auto-key="auto:div:0" data-polaris-persist-bound="1">
-      <button class="share" id="exportCsv" data-polaris-persist-bound="1">导出 CSV 表格</button>
-      <p class="tinyhint" data-polaris-auto-key="auto:p:0" data-polaris-persist-bound="1">CSV 用 Excel、Numbers、WPS 都能直接打开，每个项目占一列。</p>
-    </div>
-  </section>
+
 
 
 </div>
 
+<div id="shareMask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:20px">
+ <div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(360px,100%);max-height:88vh;overflow:auto">
+  <div style="font-weight:650;margin-bottom:12px">分享</div>
+  <label style="display:block;margin-bottom:8px">导出范围 <select id="exportScope" data-polaris-persist-bound="1">
+        <option value="year" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度明细</option>
+        <option value="month" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">月度明细</option>
+        <option value="both" data-polaris-auto-key="auto:option:0" data-polaris-persist-bound="1">年度 + 月度</option>
+      </select></label>
+  <button id="shareCsv" type="button" style="width:100%;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:10px;font:inherit;margin-bottom:8px">导出 CSV 表格</button>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="shareWithData" type="checkbox" checked> 分享链接带当前数据</label>
+  <button id="shareLink" type="button" style="width:100%;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:10px;font:inherit;margin-bottom:12px">复制分享链接</button>
+  <img id="imgPreview" alt="图片预览" style="width:100%;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff">
+  <button id="shareImg" type="button" style="width:100%;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:650;margin:12px 0 8px">生成图片</button>
+  <button id="shareClose" type="button" style="width:100%;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:9px;font:inherit">取消</button>
+ </div>
+</div>
+<div id="fsMask" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(340px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <div style="font-weight:650;margin-bottom:12px">字号调整</div>
+    <div id="fsPreview" style="border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.5">预览：到期总额 ¥10,990.86<br>回本：第 15 个月</div>
+    <input id="fsRange" type="range" min="0" max="100" step="2" value="50" style="width:100%;accent-color:var(--accent)">
+    <div style="display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin:4px 0 14px"><span>最小</span><span>小</span><span>中</span><span>大</span><span>最大</span></div>
+    <div style="display:flex;gap:8px">
+      <button id="fsReset" type="button" style="flex:1;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:9px;font:inherit">恢复默认</button>
+      <button id="fsClose" type="button" style="flex:1;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:650">完成</button>
+    </div>
+  </div>
+</div>
 <div id="toast" data-polaris-persist-bound="1"></div>
 
 <script data-polaris-auto-key="auto:script:0" data-polaris-persist-bound="1">
@@ -288,6 +304,16 @@ details[open] summary{margin-bottom:10px}
 
   function load(){
     try{
+      var hm = /#s=([A-Za-z0-9+/=_-]+)/.exec(location.hash||'');
+      if(hm){
+        var hs = JSON.parse(decodeURIComponent(escape(atob(hm[1].replace(/-/g,'+').replace(/_/g,'/')))));
+        var hout = {};
+        for(var hk in DEFAULT) hout[hk] = (hs[hk]===undefined? DEFAULT[hk] : hs[hk]);
+        hout.extras = Array.isArray(hs.extras) ? hs.extras : [];
+        return hout;
+      }
+    }catch(e){}
+    try{
       var raw = localStorage.getItem(KEY);
       if(raw){
         var s = JSON.parse(raw);
@@ -308,11 +334,34 @@ details[open] summary{margin-bottom:10px}
   }
 
   /* ---------- 工具 ---------- */
-  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function num(v){ var n = parseFloat(String(v).replace(/,/g,'')); return isFinite(n) ? n : 0; }
   function money(n){
     n = Number(n) || 0;
     var s = Math.abs(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
     return (n < 0 ? '-¥' : '¥') + s;
+  }
+
+  function rmbUpper(n){
+    n = Math.round(Math.abs(Number(n)||0)*100);
+    if(n===0) return '零元整';
+    var digits='零壹贰叁肆伍陆柒捌玖', units=['','拾','佰','仟'], big=['','万','亿','兆'];
+    var yuan=Math.floor(n/100), jiao=Math.floor(n%100/10), fen=n%10, out='', group=0;
+    while(yuan>0){
+      var part=yuan%10000, seg='', zero=false;
+      for(var i=0;i<4;i++){
+        var d=Math.floor(part/Math.pow(10,i))%10;
+        if(d===0){ if(seg && !zero){ seg='零'+seg; zero=true; } }
+        else { seg=digits[d]+units[i]+seg; zero=false; }
+      }
+      seg=seg.replace(/零+$/,'');
+      if(seg) out=seg+big[group]+out;
+      else if(out && group>0 && out[0]!=='零') out='零'+out;
+      yuan=Math.floor(yuan/10000); group++;
+    }
+    out=(out.replace(/^零+/,'')||'零')+'元';
+    if(jiao===0 && fen===0) out+='整';
+    else { if(jiao>0) out+=digits[jiao]+'角'; else if(fen>0) out+='零'; if(fen>0) out+=digits[fen]+'分'; }
+    return (Number(arguments[0])<0?'负':'')+out;
   }
   function pct(n){ return ((Number(n)||0)*100).toFixed(2) + '%'; }
   function esc(s){
@@ -518,7 +567,21 @@ details[open] summary{margin-bottom:10px}
     var cagr = (yearsF > 0 && totalIn > 0 && result > 0)
       ? Math.pow(result / totalIn, 1/yearsF) - 1 : 0;
 
+    var breakeven = null, beCount = 0;
+    for(var bi = 0; bi < monthRows.length; bi++){
+      var brow = monthRows[bi];
+      if(brow.label !== '期初') beCount++;
+      if(brow.principal + brow.held >= totalIn){
+        breakeven = { index: bi, months: beCount, label: brow.label };
+        break;
+      }
+    }
+    if(!breakeven && totalMonths === 0 && result >= totalIn){
+      breakeven = { index: -1, months: 0, label: '期初' };
+    }
+
     return {
+      breakeven: breakeven,
       deposit: deposit,
       depositFee: depositFee,
       feeAtEnd: feeAtEnd,
@@ -572,6 +635,9 @@ details[open] summary{margin-bottom:10px}
           '<stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>' +
         '</linearGradient></defs>' +
         '<path d="' + area + '" fill="url(#sg)"/>' +
+        (r.breakeven && r.breakeven.index >= 0
+          ? '<circle cx="' + X(r.breakeven.index + 1).toFixed(2) + '" cy="' + Y(vals[r.breakeven.index + 1]).toFixed(2) + '" r="3.2" fill="var(--warn)" stroke="var(--card)" stroke-width="1.2"/>'
+          : '') +
         '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
       '</svg>';
   }
@@ -579,6 +645,7 @@ details[open] summary{margin-bottom:10px}
   function render(r){
     // hero
     $('bigTotal').textContent = money(r.result);
+    $('bigUpper').textContent = rmbUpper(r.result);
     $('subLine').textContent = labelTerm(r.totalMonths) + ' · ' + fmtDate(r.startDate) + ' → ' + fmtDate(r.endDate);
     $('kInterest').textContent = money(r.totalInterest);
     $('kFee').textContent = money(r.totalFeeAll);
@@ -621,6 +688,16 @@ details[open] summary{margin-bottom:10px}
     var perYear = (r.totalMonths > 0) ? r.totalInterest / (r.totalMonths/12) : 0;
     $('d5').textContent = money(perYear);
     $('d6').textContent = pct(r.roi);
+    var beEl = $('dBe');
+    if(r.breakeven){
+      beEl.textContent = r.breakeven.months === 0
+        ? '期初已回本'
+        : '第 ' + r.breakeven.months + ' 个月（' + r.breakeven.label + '）';
+      beEl.style.color = 'var(--ok)';
+    } else {
+      beEl.textContent = '期限内未回本，还差 ' + money(r.totalIn - r.result);
+      beEl.style.color = 'var(--warn)';
+    }
 
     // year table
     var names = r.extraNames || [];
@@ -657,7 +734,7 @@ details[open] summary{margin-bottom:10px}
     var mh = '';
     for(var j = 0; j < r.monthRows.length; j++){
       var mo = r.monthRows[j];
-      mh += '<tr><td>' + mo.label + '</td>' +
+      mh += '<tr' + (r.breakeven && r.breakeven.index === j ? ' class="be"' : '') + '><td>' + mo.label + (r.breakeven && r.breakeven.index === j ? ' · 回本' : '') + '</td>' +
             '<td>' + money(mo.parts[0]) + '</td>';
       for(var k2 = 0; k2 < names.length; k2++){
         var v2 = mo.parts[k2+1] || 0;
@@ -738,8 +815,8 @@ details[open] summary{margin-bottom:10px}
 
   /* ---------- 绑定 ---------- */
   function fillInputs(){
-    $('principal').value = state.principal;
-    $('existing').value = state.existing;
+    $('principal').value = Number(state.principal||0).toLocaleString('zh-CN');
+    $('existing').value = Number(state.existing||0).toLocaleString('zh-CN');
     $('rate').value = state.rate;
     $('feeRate').value = state.feeRate;
     $('years').value = state.years;
@@ -753,7 +830,7 @@ details[open] summary{margin-bottom:10px}
     var el = $(id);
     el.addEventListener('input', function(){
       var raw = el.value;
-      var v = raw === '' ? 0 : parseFloat(raw);
+      var v = raw === '' ? 0 : parseFloat(String(raw).replace(/,/g,''));
       if(!isFinite(v)) v = 0;
       if(int) v = Math.round(v);
       if(v < 0) v = 0;
@@ -770,6 +847,15 @@ details[open] summary{margin-bottom:10px}
   numBind('years','years',true);
   numBind('months','months',true);
 
+
+  ['principal','existing'].forEach(function(id){
+    $(id).addEventListener('blur', function(){
+      this.value = Number(state[id]||0).toLocaleString('zh-CN');
+    });
+    $(id).addEventListener('focus', function(){
+      this.value = String(this.value).replace(/,/g,'');
+    });
+  });
   $('start').addEventListener('input', function(){
     state.start = $('start').value || todayISO();
     recalc();
@@ -990,7 +1076,70 @@ details[open] summary{margin-bottom:10px}
     }catch(e){ toast('导出失败'); }
   }
 
-  $('exportCsv').addEventListener('click', exportCsv);
+
+  $('shareFab').addEventListener('click', function(){ $('shareMask').style.display='flex'; });
+  $('shareClose').addEventListener('click', function(){ $('shareMask').style.display='none'; });
+  $('shareMask').addEventListener('click', function(e){ if(e.target===this) this.style.display='none'; });
+  $('shareCsv').addEventListener('click', function(){ $('shareMask').style.display='none'; exportCsv(); });
+  $('shareLink').addEventListener('click', function(){
+    var url = location.href.split('#')[0];
+    if($('shareWithData').checked){
+      var enc = btoa(unescape(encodeURIComponent(JSON.stringify(state)))).replace(/\+/g,'-').replace(/\//g,'_');
+      url += '#s=' + enc;
+    }
+    function done(){ toast('链接已复制'); $('shareMask').style.display='none'; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function(){ prompt('复制链接', url); });
+    else prompt('复制链接', url);
+  });
+  function drawShareImg(){
+    var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    var bg=dark?'#0e100f':'#f4f2ee', card=dark?'#181b19':'#ffffff', ink=dark?'#eeece6':'#191919',
+        dim=dark?'#8d8d84':'#8d8d8d', line=dark?'#2c2f2c':'#e6e2d9', acc=dark?'#7fd1ae':'#1c7a54';
+    var rows=[];
+    document.querySelectorAll('.kvs .kv').forEach(function(kv){
+      if(kv.style.display==='none') return;
+      rows.push([kv.querySelector('span').textContent, kv.querySelector('b').textContent]);
+    });
+    var showY1 = $('y1Card').style.display !== 'none';
+    var W=900, H=150+190+rows.length*84+50;
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var x=c.getContext('2d');
+    x.fillStyle=bg; x.fillRect(0,0,W,H);
+    x.fillStyle=card; x.beginPath(); x.roundRect(28,28,W-56,H-56,36); x.fill();
+    x.strokeStyle=line; x.stroke();
+    x.fillStyle=ink; x.font='700 44px sans-serif'; x.fillText('详情',72,104);
+    function resCard(px,pw,label,total,sub){
+      x.strokeStyle=line; x.beginPath(); x.roundRect(px,140,pw,190,28); x.stroke();
+      x.fillStyle=dim; x.font='34px sans-serif'; x.fillText(label,px+34,204);
+      x.fillStyle=ink; x.font='700 52px sans-serif'; x.fillText(total,px+34,272);
+      x.fillStyle=acc; x.font='34px sans-serif'; x.fillText(sub,px+34,318);
+    }
+    if(showY1){
+      resCard(72,368,'1 年后',$('y1Total').textContent,$('y1Int').textContent);
+      resCard(460,368,$('endLabel').textContent,$('endTotal').textContent,$('endInt').textContent);
+    } else {
+      resCard(72,756,$('endLabel').textContent,$('endTotal').textContent,$('endInt').textContent);
+    }
+    var y=410;
+    rows.forEach(function(r,i){
+      x.fillStyle=dim; x.font='36px sans-serif'; x.textAlign='left'; x.fillText(r[0],72,y);
+      x.fillStyle=(r[0]==='回本')?acc:ink; x.font='600 38px sans-serif'; x.textAlign='right'; x.fillText(r[1],W-72,y);
+      x.textAlign='left';
+      if(i<rows.length-1){ x.strokeStyle=line; x.beginPath(); x.moveTo(72,y+30); x.lineTo(W-72,y+30); x.stroke(); }
+      y+=84;
+    });
+    return c;
+  }
+  function refreshImgPreview(){
+    try{ $('imgPreview').src = drawShareImg().toDataURL('image/png'); }catch(e){}
+  }
+
+  $('shareFab').addEventListener('click', refreshImgPreview);
+  $('shareImg').addEventListener('click', function(){
+    drawShareImg().toBlob(function(blob){ if(blob) saveBlob(blob,'复利计算器.png','图片已保存'); },'image/png');
+    $('shareMask').style.display='none';
+  });
+
 
   /* ---------- 启动 ---------- */
   $('verBtn').addEventListener('click', function(){
@@ -1006,6 +1155,31 @@ details[open] summary{margin-bottom:10px}
   renderExtras();
   recalc();
 })();
+
+  /* ---------- 字号调整 ---------- */
+  var fsPct = 100;
+  try{ fsPct = Math.min(140, Math.max(80, parseInt(localStorage.getItem('compound-fs-pct') || '100', 10) || 100)); }catch(e){}
+  function applyFs(){
+    document.documentElement.style.setProperty('--fs', fsPct / 100);
+    document.getElementById('fsPreview').style.fontSize = (15 * fsPct / 100) + 'px';
+    document.getElementById('fsRange').value = fsPct <= 100 ? (fsPct-80)/20*50 : 50 + (fsPct-100)/40*50;
+    try{ localStorage.setItem('compound-fs-pct', String(fsPct)); }catch(e){}
+  }
+  document.getElementById('fsBtn').addEventListener('click', function(){
+    document.getElementById('fsMask').style.display = 'flex';
+  });
+  document.getElementById('fsRange').addEventListener('input', function(e){
+    var v = parseInt(e.target.value, 10) || 0; fsPct = Math.round(v <= 50 ? 80 + v/50*20 : 100 + (v-50)/50*40);
+    applyFs();
+  });
+  document.getElementById('fsReset').addEventListener('click', function(){ fsPct = 100; applyFs(); });
+  document.getElementById('fsClose').addEventListener('click', function(){
+    document.getElementById('fsMask').style.display = 'none';
+  });
+  document.getElementById('fsMask').addEventListener('click', function(e){
+    if(e.target === this) this.style.display = 'none';
+  });
+  applyFs();
 </script>
 
 
